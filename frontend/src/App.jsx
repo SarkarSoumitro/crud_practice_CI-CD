@@ -112,11 +112,12 @@ function Overview({ tasks, loading }) {
   const today = new Date().toISOString().slice(0, 10);
   const dueSoon = tasks.filter((task) => task.due_date && task.due_date <= today && task.status !== "done").length;
   const recent = [...tasks].slice(0, 5);
+  const weekday = new Date().toLocaleDateString("en-US", { weekday: "long" }).toUpperCase();
 
   return (
     <div className="page-content overview-page">
       <div className="welcome-row">
-        <div><div className="eyebrow">MONDAY, YOUR WORKSPACE</div><h1>Make room for<br /><em>good work.</em></h1></div>
+        <div><div className="eyebrow">{weekday}, YOUR WORKSPACE</div><h1>Make room for<br /><em>good work.</em></h1></div>
         <div className="welcome-stamp"><span>DAILY NOTE</span><strong>{new Date().toLocaleDateString("en-US", { day: "2-digit" })}</strong><small>{new Date().toLocaleDateString("en-US", { month: "short" }).toUpperCase()}</small></div>
       </div>
       <div className="metrics-row">
