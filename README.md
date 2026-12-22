@@ -1,0 +1,43 @@
+# Fieldnotes Taskboard
+
+A small multi-page task manager with a React frontend, Spring Boot REST API, and PostgreSQL database.
+
+## Run with Docker
+
+From the project root:
+
+```sh
+docker compose up --build
+```
+
+Open [http://localhost:8080](http://localhost:8080). The Spring Boot API and PostgreSQL database are available inside the Compose network; PostgreSQL data is persisted in the `postgres_data` volume.
+
+To stop the services, run `docker compose down`. To remove the database volume as well, run `docker compose down -v`.
+
+## Local development
+
+Use Java 21 and Maven. Start PostgreSQL with `docker compose up -d db`, then run the backend and frontend in separate terminals:
+
+```sh
+cd backend
+mvn spring-boot:run
+```
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api` requests to the Spring Boot backend on port 8080.
+
+## API
+
+- `GET /api/health` checks API and database connectivity
+- `GET /api/tasks` lists tasks
+- `GET /api/tasks/:id` reads one task
+- `POST /api/tasks` creates a task
+- `PUT /api/tasks/:id` updates a task
+- `DELETE /api/tasks/:id` deletes a task
+
+Tasks have a title, optional notes and due date, a status (`todo`, `in_progress`, or `done`), and a priority (`low`, `normal`, or `high`).
