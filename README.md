@@ -25,11 +25,13 @@ mvn spring-boot:run
 
 ```sh
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api` requests to the Spring Boot backend on port 8080.
+
+The frontend is built with React, TypeScript, Vite, Tailwind CSS, TanStack Query, React Hook Form, and Zod. Run `npm test` for API tests, `npm run typecheck` to check TypeScript, and `npm run build` for a production build. `VITE_API_BASE_URL` is optional; leave it unset to use same-origin `/api` requests (with the Vite development proxy locally). If pointing directly to a different API origin, configure backend CORS to allow the frontend's origin. The production backend already allows `https://crud9.duckdns.org`.
 
 ## API
 
