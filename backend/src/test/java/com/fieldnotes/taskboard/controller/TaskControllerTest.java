@@ -7,7 +7,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.fieldnotes.taskboard.config.ApiCorsConfiguration;
 import com.fieldnotes.taskboard.dto.TaskRequest;
+import com.fieldnotes.taskboard.exception.ApiExceptionHandler;
 import com.fieldnotes.taskboard.model.Task;
 import com.fieldnotes.taskboard.service.TaskService;
 import java.time.LocalDate;
@@ -18,10 +20,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.context.annotation.Import;
-import com.fieldnotes.taskboard.exception.ApiExceptionHandler;
 
 @WebMvcTest(TaskController.class)
-@Import(ApiExceptionHandler.class)
+@Import({ApiExceptionHandler.class, ApiCorsConfiguration.class})
 class TaskControllerTest {
     @Autowired
     private MockMvc mockMvc;
@@ -84,5 +85,15 @@ class TaskControllerTest {
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("Invalid task status"));
+    }
+
+    @Test
+    void apiAllowsRequestsFromProductionFrontendOrigin() throws Exception {
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/tasks")
+                        .header("Origin", "https://crud9.duckdns.org")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.header()
+                        .string("Access-Control-Allow-Origin", "https://crud9.duckdns.org"));
     }
 }

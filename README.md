@@ -10,7 +10,7 @@ From the project root:
 docker compose up --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080). The Spring Boot API and PostgreSQL database are available inside the Compose network; PostgreSQL data is persisted in the `postgres_data` volume.
+Open the frontend at [http://localhost:5173](http://localhost:5173). The backend API is available at [http://localhost:8080/api](http://localhost:8080/api); the frontend also proxies its `/api` requests to the backend inside the Compose network. PostgreSQL data is persisted in the `postgres_data` volume.
 
 To stop the services, run `docker compose down`. To remove the database volume as well, run `docker compose down -v`.
 
