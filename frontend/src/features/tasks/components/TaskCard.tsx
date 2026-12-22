@@ -3,7 +3,7 @@ import type { Task, TaskStatus } from "../types";
 
 const statusLabel: Record<TaskStatus, string> = {
   todo: "To do",
-  in_progress: "In progress112",
+  in_progress: "In progress1",
   done: "Done",
 };
 

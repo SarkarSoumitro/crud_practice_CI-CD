@@ -92,6 +92,7 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
+          provenance: false
           tags: ghcr.io/${{ steps.image-owner.outputs.value }}/taskboard-backend:v${{ github.run_number }}
 
       - name: Build and push frontend image
@@ -100,6 +101,7 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile
           push: true
+          provenance: false
           tags: ghcr.io/${{ steps.image-owner.outputs.value }}/taskboard-frontend:v${{ github.run_number }}
 
   deploy:
@@ -155,5 +157,44 @@ jobs:
             printf 'TAG=%s\n' "$TAG" >> .env
           fi
           docker compose pull
-          docker compose up -d
+          docker compose up -d --wait
+          for package in taskboard-backend taskboard-frontend; do
+            mapfile -t old_images < <(
+              docker image ls --format '{{.Repository}}:{{.Tag}}' \
+                | awk -F: -v package="$package" \
+                    '$1 ~ ("/" package "$") && $2 ~ /^v[0-9]+$/ {
+                      print substr($2, 2) "\t" $1 ":" $2
+                    }' \
+                | sort -k1,1nr \
+                | tail -n +3 \
+                | cut -f2-
+            )
+            if ((${#old_images[@]})); then
+              docker image rm "${old_images[@]}"
+            fi
+          done
           REMOTE
+
+  cleanup-ghcr:
+    name: Clean up old GHCR image versions
+    needs: deploy
+    if: needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Delete old backend image versions
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: taskboard-backend
+          package-type: container
+          min-versions-to-keep: 2
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Delete old frontend image versions
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: taskboard-frontend
+          package-type: container
+          min-versions-to-keep: 2
+          token: ${{ secrets.GITHUB_TOKEN }}

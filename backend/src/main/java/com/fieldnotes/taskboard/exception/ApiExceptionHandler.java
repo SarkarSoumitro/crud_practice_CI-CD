@@ -22,7 +22,7 @@ public class ApiExceptionHandler {
         String message = exception.getBindingResult().getFieldErrors().stream()
                 .findFirst()
                 .map(error -> error.getDefaultMessage())
-                .orElse("Invalid task");
+                .orElse("Invalid tasks");
         return ResponseEntity.badRequest().body(Map.of("error", message));
     }
 
