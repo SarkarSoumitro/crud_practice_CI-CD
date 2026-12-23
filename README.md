@@ -4,20 +4,9 @@ This repository is focused on the CI/CD pipeline for building, testing, publishi
 
 ## Pipeline Architecture
 
-```mermaid
-flowchart LR
-	A[Push or pull request] --> B[Backend tests\nJava 21 + Maven verify]
-	A --> C[Frontend checks\nNode 22: tests, types, build]
-	B --> D{Both jobs pass?}
-	C --> D
-	D -->|Push to main only| E[Build backend and frontend images]
-	E --> F[Publish versioned images to GHCR]
-	F --> G[SSH to EC2]
-	G --> H[Pull images and restart Compose services]
-	H --> I[Remove older EC2 images]
-	H --> J[Delete older GHCR versions\nkeep at least 2]
-	D -->|Pull request or other branch| K[Stop after CI]
-```
+![CI/CD pipeline architecture](docs/pipeline-architecture.svg)
+
+The diagram shows both the CI-only path for pull requests and non-main branches, and the production release path triggered by a successful push to `main`.
 
 ## Trigger and Release Rules
 

@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1080" role="img" aria-labelledby="title description">
+  <title id="title">Taskboard CI/CD pipeline architecture</title>
+  <desc id="description">GitHub push and pull request events trigger parallel backend and frontend checks. A passing push to main builds and publishes Docker images to GitHub Container Registry, deploys them to EC2 with Docker Compose, routes traffic through Caddy, and cleans up older images.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#486273"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#167a62"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; fill: #182b38; }
+      .title { font-size: 34px; font-weight: 750; }
+      .subtitle { font-size: 16px; fill: #526775; }
+      .stage { font-size: 13px; font-weight: 750; letter-spacing: 1.2px; fill: #526775; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .body { font-size: 15px; fill: #405663; }
+      .small { font-size: 13px; fill: #526775; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #263d4a; }
+      .card { stroke-width: 1.5; }
+      .line { fill: none; stroke: #486273; stroke-width: 2.5; marker-end: url(#arrow); }
+      .release-line { fill: none; stroke: #167a62; stroke-width: 2.8; marker-end: url(#arrow-green); }
+    </style>
+  </defs>
+
+  <rect width="1680" height="1080" fill="#f5f8f7"/>
+  <path d="M0 0 H1680 V130 H0 Z" fill="#e8f0ed"/>
+  <text x="64" y="64" class="title">Taskboard CI/CD Pipeline</text>
+  <text x="64" y="96" class="subtitle">Continuous integration on every change. Production release only after a successful push to main.</text>
+
+  <text x="64" y="164" class="stage">1 / SOURCE</text>
+  <text x="340" y="164" class="stage">2 / PARALLEL CI</text>
+  <text x="715" y="164" class="stage">3 / RELEASE GATE</text>
+  <text x="955" y="164" class="stage">4 / BUILD AND PUBLISH</text>
+  <text x="1280" y="164" class="stage">5 / DEPLOY</text>
+
+  <rect x="64" y="205" width="220" height="260" rx="12" fill="#ffffff" stroke="#9eb3bd" class="card"/>
+  <rect x="64" y="205" width="8" height="260" rx="4" fill="#334e5d"/>
+  <text x="92" y="246" class="heading">GitHub</text>
+  <text x="92" y="281" class="body">Events</text>
+  <rect x="90" y="299" width="168" height="48" rx="7" fill="#edf3f5"/>
+  <text x="106" y="329" class="mono">push</text>
+  <rect x="90" y="360" width="168" height="48" rx="7" fill="#edf3f5"/>
+  <text x="106" y="390" class="mono">pull_request</text>
+  <text x="92" y="440" class="small">All branches</text>
+
+  <rect x="340" y="195" width="300" height="130" rx="12" fill="#ffffff" stroke="#91b7d0" class="card"/>
+  <rect x="340" y="195" width="8" height="130" rx="4" fill="#2878a5"/>
+  <text x="366" y="232" class="heading">Backend tests</text>
+  <text x="366" y="263" class="body">Temurin Java 21</text>
+  <text x="366" y="291" class="mono">mvn -B verify</text>
+
+  <rect x="340" y="350" width="300" height="160" rx="12" fill="#ffffff" stroke="#d4ad6d" class="card"/>
+  <rect x="340" y="350" width="8" height="160" rx="4" fill="#b27623"/>
+  <text x="366" y="387" class="heading">Frontend checks</text>
+  <text x="366" y="416" class="body">Node.js 22</text>
+  <text x="366" y="446" class="mono">npm ci · test · typecheck</text>
+  <text x="366" y="474" class="mono">npm run build</text>
+
+  <path d="M284 330 H310 V260 H332" class="line"/>
+  <path d="M310 330 V430 H332" class="line"/>
+
+  <rect x="705" y="255" width="190" height="190" rx="14" fill="#e9f4ef" stroke="#5eaa88" class="card"/>
+  <text x="800" y="296" text-anchor="middle" class="heading">Both jobs pass?</text>
+  <path d="M752 316 H848" stroke="#a6cbbb" stroke-width="1.5"/>
+  <text x="800" y="347" text-anchor="middle" class="body">Required checks</text>
+  <text x="800" y="376" text-anchor="middle" class="body">+ push to main</text>
+  <text x="800" y="415" text-anchor="middle" class="small">Otherwise CI ends here</text>
+
+  <path d="M640 260 H674 V315 H697" class="line"/>
+  <path d="M640 430 H674 V385 H697" class="line"/>
+
+  <rect x="955" y="255" width="250" height="190" rx="12" fill="#ffffff" stroke="#83b5a1" class="card"/>
+  <rect x="955" y="255" width="8" height="190" rx="4" fill="#167a62"/>
+  <text x="981" y="294" class="heading">Build production images</text>
+  <text x="981" y="329" class="body">Docker Buildx</text>
+  <text x="981" y="361" class="small">backend/Dockerfile</text>
+  <text x="981" y="386" class="small">frontend/Dockerfile</text>
+  <text x="981" y="420" class="small">Tag: v&lt;run_number&gt;</text>
+  <path d="M895 350 H947" class="release-line"/>
+
+  <rect x="1260" y="255" width="330" height="190" rx="12" fill="#ffffff" stroke="#83b5a1" class="card"/>
+  <rect x="1260" y="255" width="8" height="190" rx="4" fill="#167a62"/>
+  <text x="1286" y="294" class="heading">GitHub Container Registry</text>
+  <text x="1286" y="332" class="mono">ghcr.io/&lt;owner&gt;/</text>
+  <text x="1286" y="358" class="mono">taskboard-backend:vN</text>
+  <text x="1286" y="384" class="mono">taskboard-frontend:vN</text>
+  <text x="1286" y="420" class="small">GITHUB_TOKEN · packages: write</text>
+  <path d="M1205 350 H1252" class="release-line"/>
+
+  <rect x="1260" y="490" width="330" height="170" rx="12" fill="#ffffff" stroke="#83b5a1" class="card"/>
+  <rect x="1260" y="490" width="8" height="170" rx="4" fill="#167a62"/>
+  <text x="1286" y="529" class="heading">EC2 deployment</text>
+  <text x="1286" y="561" class="body">SSH as ubuntu · GHCR login</text>
+  <text x="1286" y="590" class="mono">docker compose pull</text>
+  <text x="1286" y="617" class="mono">up -d --wait</text>
+  <text x="1286" y="644" class="small">Working directory: ~/app</text>
+  <path d="M1425 445 V482" class="release-line"/>
+
+  <path d="M1425 660 V711 H1220 V728" class="release-line"/>
+  <rect x="850" y="730" width="740" height="270" rx="14" fill="#ffffff" stroke="#9eb3bd" class="card"/>
+  <text x="880" y="772" class="stage">PRODUCTION COMPOSE STACK · EC2</text>
+
+  <rect x="895" y="810" width="190" height="135" rx="10" fill="#edf3f5" stroke="#9eb3bd" class="card"/>
+  <text x="990" y="847" text-anchor="middle" class="heading">Caddy</text>
+  <text x="990" y="878" text-anchor="middle" class="body">HTTPS · ports 80/443</text>
+  <text x="990" y="909" text-anchor="middle" class="small">crud9.duckdns.org</text>
+
+  <rect x="1160" y="800" width="185" height="76" rx="9" fill="#e8f2f8" stroke="#91b7d0" class="card"/>
+  <text x="1252" y="831" text-anchor="middle" class="heading">Frontend</text>
+  <text x="1252" y="855" text-anchor="middle" class="small">Nginx container</text>
+
+  <rect x="1160" y="894" width="185" height="76" rx="9" fill="#e8f2f8" stroke="#91b7d0" class="card"/>
+  <text x="1252" y="925" text-anchor="middle" class="heading">Backend API</text>
+  <text x="1252" y="949" text-anchor="middle" class="small">Spring Boot · :8080</text>
+
+  <rect x="1415" y="858" width="145" height="90" rx="9" fill="#fbf1df" stroke="#d4ad6d" class="card"/>
+  <text x="1487" y="894" text-anchor="middle" class="heading">PostgreSQL</text>
+  <text x="1487" y="922" text-anchor="middle" class="small">persistent volume</text>
+
+  <path d="M1085 850 H1152" class="line"/>
+  <text x="1118" y="837" text-anchor="middle" class="small">web</text>
+  <path d="M1085 910 H1152" class="line"/>
+  <text x="1118" y="899" text-anchor="middle" class="small">/api/*</text>
+  <path d="M1345 932 H1407" class="line"/>
+
+  <rect x="64" y="700" width="690" height="300" rx="14" fill="#eef2f3" stroke="#b9c6cc" class="card"/>
+  <text x="94" y="744" class="stage">CI-ONLY PATH AND CLEANUP</text>
+  <rect x="94" y="774" width="286" height="84" rx="9" fill="#ffffff" stroke="#b9c6cc" class="card"/>
+  <text x="116" y="808" class="heading">Pull request / other branch</text>
+  <text x="116" y="837" class="body">Run both CI jobs; do not publish or deploy.</text>
+  <rect x="414" y="774" width="306" height="84" rx="9" fill="#ffffff" stroke="#b9c6cc" class="card"/>
+  <text x="436" y="808" class="heading">After successful deployment</text>
+  <text x="436" y="837" class="body">Run GHCR version cleanup; keep 2+.</text>
+  <text x="94" y="901" class="body">On EC2, remove local tagged images older than the two newest.</text>
+  <text x="94" y="938" class="small">PostgreSQL data and Caddy state persist in named Docker volumes.</text>
+
+  <path d="M1260 590 H805 V816 H762" fill="none" stroke="#738793" stroke-width="2" stroke-dasharray="7 7" marker-end="url(#arrow)"/>
+  <text x="1030" y="579" text-anchor="middle" class="small">successful deploy triggers registry cleanup</text>
+</svg>
